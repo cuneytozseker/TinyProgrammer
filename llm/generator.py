@@ -23,7 +23,7 @@ AVAILABLE_MODELS = {
     "anthropic/claude-haiku-4.5": ("Claude Haiku 4.5", "Haiku 4.5"),
     "anthropic/claude-3.5-haiku": ("Claude 3.5 Haiku", "Haiku 3.5"),
     "google/gemini-3-flash-preview": ("Gemini 3 Flash", "Flash"),
-    "openai/gpt-4.1-mini": ("GPT-4.1 Mini", "GPT-4.1"),
+    "openai/gpt-6-luna": ("GPT-6 Luna", "GPT-6"),
     "deepseek/deepseek-v3.2": ("DeepSeek V3.2", "DeepSeek"),
     "qwen/qwen3-coder-next": ("Qwen3 Coder Next", "Qwen"),
     # Local models (Ollama) - require Ollama running locally
@@ -257,6 +257,11 @@ class LLMGenerator:
             ],
             "stream": True
         }
+
+        # GPT-6 Luna always reasons; exclude only hides it, so cap the effort
+        # to keep thinking from eating the max_tokens budget.
+        if self.model_name.startswith("openai/gpt-6"):
+            data["reasoning"]["effort"] = "low"
 
         # Add seed if set (same seed for retries, new seed for new programs)
         if self.current_seed is not None:
